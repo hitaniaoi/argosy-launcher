@@ -386,6 +386,21 @@ class HomeVerticalInputTest {
         verify(exactly = 0) { fixture.actions.moveCustomGridFocus(any()) }
     }
 
+    @Test
+    fun `the right stick scrolls the info pane and falls through without one`() {
+        val fixture = Fixture()
+        every { fixture.actions.scrollGamesPane(any()) } returns true
+        val handler = fixture.handler()
+
+        assertEquals(InputResult.HANDLED, handler.onRightStickUp())
+        assertEquals(InputResult.HANDLED, handler.onRightStickDown())
+        verify(exactly = 1) { fixture.actions.scrollGamesPane(-1) }
+        verify(exactly = 1) { fixture.actions.scrollGamesPane(1) }
+
+        every { fixture.actions.scrollGamesPane(any()) } returns false
+        assertEquals(InputResult.UNHANDLED, handler.onRightStickDown())
+    }
+
     private class Fixture(
         initialState: HomeUiState = HomeUiState(),
         dockAvailable: Boolean = false,

@@ -7,6 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +16,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
@@ -31,6 +36,10 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,9 +67,24 @@ import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.motionDuration
+import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.scrollEdgeFade
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 
 private const val MINUTES_PER_HOUR = 60
 private const val PERCENT = 100
+private const val PANE_SCROLL_FRACTION = 0.5f
+
+/**
+ * What a screen adds to the info pane: [media] held at the top, and [scrollSteps], a sign per step,
+ * that scroll the text under it. The pane scrolls only on a screen that passes this.
+ */
+@Immutable
+class GamesViewPaneExtras(
+    val scrollSteps: Flow<Int>,
+    val media: (@Composable (Long) -> Unit)? = null
+)
 
 internal data class PaneFact(val label: String, val value: String, val progress: Float? = null)
 
@@ -72,7 +96,7 @@ internal fun GamesViewPane(
     downloadIndicator: GameDownloadIndicator,
     modifier: Modifier = Modifier,
     showCover: Boolean = false,
-    media: (@Composable (Long) -> Unit)? = null
+    extras: GamesViewPaneExtras? = null
 ) {
     val swapMs = motionDuration(ComponentDefaults.GamesView.paneSwapMs)
     AnimatedContent(
@@ -87,15 +111,42 @@ internal fun GamesViewPane(
         label = "games-view-pane",
         modifier = modifier.clipToBounds()
     ) { shown ->
-        PaneBody(
-            game = shown,
-            details = details?.takeIf { it.gameId == shown.id },
-            isList = isList,
-            downloadIndicator = if (shown.id == game.id) downloadIndicator else GameDownloadIndicator.NONE,
-            showCover = showCover,
-            media = media
-        )
+        val body: @Composable () -> Unit = {
+            PaneBody(
+                game = shown,
+                details = details?.takeIf { it.gameId == shown.id },
+                isList = isList,
+                downloadIndicator = if (shown.id == game.id) downloadIndicator else GameDownloadIndicator.NONE,
+                showCover = showCover,
+                descriptionMaxLines = if (extras == null) {
+                    ComponentDefaults.GamesView.paneDescriptionMaxLines
+                } else {
+                    Int.MAX_VALUE
+                }
+            )
+        }
+        if (extras == null) {
+            Column(modifier = Modifier.fillMaxSize()) { body() }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                extras.media?.invoke(shown.id)
+                PaneScroller(extras.scrollSteps.takeIf { shown.id == game.id }, body)
+            }
+        }
     }
+}
+
+@Composable
+private fun PaneScroller(steps: Flow<Int>?, content: @Composable () -> Unit) {
+    val scroll = rememberScrollState()
+    val reduced by rememberUpdatedState(reducedMotion())
+    LaunchedEffect(steps) {
+        steps?.collectLatest { direction ->
+            val step = scroll.viewportSize * PANE_SCROLL_FRACTION * direction
+            if (reduced) scroll.scrollBy(step) else scroll.animateScrollBy(step)
+        }
+    }
+    Column(modifier = Modifier.fillMaxSize().scrollEdgeFade(scroll).verticalScroll(scroll)) { content() }
 }
 
 @Composable
@@ -105,13 +156,12 @@ private fun PaneBody(
     isList: Boolean,
     downloadIndicator: GameDownloadIndicator,
     showCover: Boolean,
-    media: (@Composable (Long) -> Unit)?
+    descriptionMaxLines: Int
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val tokens = ComponentDefaults.GamesView
-    Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-        media?.invoke(game.id)
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(tokens.paneCoverGapDp.dp)) {
             Column(modifier = Modifier.weight(1f)) {
                 if (!isList) {
@@ -145,7 +195,7 @@ private fun PaneBody(
                 text = description,
                 style = type.body,
                 color = theme.textSecondary,
-                maxLines = tokens.paneDescriptionMaxLines,
+                maxLines = descriptionMaxLines,
                 overflow = TextOverflow.Ellipsis
             )
         }

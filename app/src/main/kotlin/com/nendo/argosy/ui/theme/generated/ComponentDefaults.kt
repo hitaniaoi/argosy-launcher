@@ -1573,6 +1573,7 @@ object ComponentDefaults {
         const val paneTopDp = 110
         const val paneTopCompactDp = 75
         const val paneBottomDp = 44
+        const val paneBottomScrollingDp = 16
         const val paneFactRowPaddingDp = 6
         const val paneBlockGapDp = 15
         const val paneDescriptionMaxLines = 4

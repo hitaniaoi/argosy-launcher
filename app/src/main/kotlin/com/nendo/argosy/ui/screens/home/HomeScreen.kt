@@ -86,10 +86,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.R
-import com.nendo.argosy.data.model.GameButtonView
-import com.nendo.argosy.domain.model.GamesLayoutMode
-import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
-import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
@@ -1078,14 +1074,6 @@ fun HomeScreen(
                     )
                     NavBarClearanceSpacer()
                 } else {
-                    val coverFocused = focusedGame != null &&
-                        (!isAutoGrid || (uiState.gamesFocus.onGames && uiState.gamesConfig.mode != GamesLayoutMode.LIST))
-                    if (coverFocused) {
-                        FooterHints(
-                            hints = cornerGameButtonHints(GameButtonView.HOME, focusedGame?.isFavorite == true),
-                            onHintClick = LocalHintTapDispatch.current
-                        )
-                    }
                     NavBarClearanceSpacer()
                 }
             }

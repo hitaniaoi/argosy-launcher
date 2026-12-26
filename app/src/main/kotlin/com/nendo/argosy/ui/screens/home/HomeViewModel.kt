@@ -2277,6 +2277,7 @@ class HomeViewModel @Inject constructor(
     override fun confirmGames() = gamesLayout.navigator.confirm()
     override fun backGames() = gamesLayout.navigator.back()
     override fun jumpGamesGroup(delta: Int) = gamesLayout.jumpGroup(delta)
+    override fun scrollGamesPane(direction: Int) = gamesLayout.scrollPane(direction)
 
     fun setFocusIndex(index: Int) {
         if (!navigationDelegate.setFocusIndex(_uiState.value, index)) return

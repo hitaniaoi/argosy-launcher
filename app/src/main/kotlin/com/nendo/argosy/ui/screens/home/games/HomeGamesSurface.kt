@@ -24,6 +24,7 @@ import com.nendo.argosy.ui.gamesview.GamesViewHeaderUi
 import com.nendo.argosy.ui.gamesview.GamesViewItem
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.ui.gamebuttons.gameButtonHints
+import com.nendo.argosy.ui.gamesview.GamesViewPaneExtras
 import com.nendo.argosy.ui.gamesview.GamesViewRows
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsPanel
 import com.nendo.argosy.ui.gamesview.GamesViewState
@@ -125,11 +126,14 @@ internal fun HomeGamesSurface(
             callbacks = callbacks,
             modifier = Modifier.padding(bottom = frame.bottomInset),
             topEndReserved = frame.statusWidth,
-            paneMedia = if (uiState.videoWallpaperEnabled) {
-                { gameId -> HomePaneVideo(gameId, uiState, viewModel, frame.videoMuted) }
-            } else {
-                null
-            },
+            paneExtras = GamesViewPaneExtras(
+                scrollSteps = controller.paneScrollSteps,
+                media = if (uiState.videoWallpaperEnabled) {
+                    { gameId -> HomePaneVideo(gameId, uiState, viewModel, frame.videoMuted) }
+                } else {
+                    null
+                }
+            ),
             empty = { HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() }) }
         )
     }

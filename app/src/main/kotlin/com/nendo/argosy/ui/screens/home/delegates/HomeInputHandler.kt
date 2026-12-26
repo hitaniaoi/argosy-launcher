@@ -71,6 +71,11 @@ interface HomeInputActions {
     fun confirmGames(): GamesViewConfirm
     fun backGames(): Boolean
     fun jumpGamesGroup(delta: Int): Boolean
+
+    /**
+     * Scrolls the grid's info pane a step. False where no pane is set to show.
+     */
+    fun scrollGamesPane(direction: Int): Boolean
     fun moveColumn(delta: Int): Boolean
     fun stepColumnGame(delta: Int): Boolean
     fun jumpColumnRun(direction: Int): Boolean
@@ -1034,13 +1039,16 @@ class HomeInputHandler(
 
     override fun onRightStickClick(): InputResult = takeoverOnly()
 
-    override fun onRightStickUp(): InputResult = takeoverOnly()
+    override fun onRightStickUp(): InputResult = paneScroll(-1)
 
-    override fun onRightStickDown(): InputResult = takeoverOnly()
+    override fun onRightStickDown(): InputResult = paneScroll(1)
 
     override fun onRightStickLeft(): InputResult = takeoverOnly()
 
     override fun onRightStickRight(): InputResult = takeoverOnly()
+
+    private fun paneScroll(direction: Int): InputResult =
+        if (restoredTakeover() || actions.scrollGamesPane(direction)) InputResult.HANDLED else InputResult.UNHANDLED
 
     private fun takeoverOnly(): InputResult =
         if (restoredTakeover()) InputResult.HANDLED else InputResult.UNHANDLED

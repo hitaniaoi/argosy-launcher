@@ -5,6 +5,7 @@ import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.GamesLayoutMode
+import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesController
 import com.nendo.argosy.ui.gamesview.GamesViewCellBounds
@@ -18,7 +19,10 @@ import com.nendo.argosy.ui.gamesview.gamesViewLaneMove
 import com.nendo.argosy.ui.gamesview.gamesViewMasonryMove
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,6 +64,16 @@ class HomeGamesController(
     }
 
     val navigator = GamesViewNavigator(host)
+
+    private val _paneScrollSteps = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+    val paneScrollSteps: SharedFlow<Int> = _paneScrollSteps.asSharedFlow()
+
+    fun scrollPane(direction: Int): Boolean {
+        val state = uiState.value
+        if (state.layoutKind != HomeLayoutKind.AUTO_GRID || !state.gamesConfig.showPane) return false
+        _paneScrollSteps.tryEmit(direction)
+        return true
+    }
 
     fun setLanes(count: Int) {
         lanes = count

@@ -62,7 +62,7 @@ fun GamesView(
     modifier: Modifier = Modifier,
     topEndReserved: Dp = 0.dp,
     contentHeader: @Composable () -> Unit = {},
-    paneMedia: (@Composable (Long) -> Unit)? = null,
+    paneExtras: GamesViewPaneExtras? = null,
     empty: @Composable () -> Unit = {}
 ) {
     val tokens = ComponentDefaults.GamesView
@@ -147,13 +147,13 @@ fun GamesView(
                 isList = state.settings.isList,
                 downloadIndicator = callbacks.downloadIndicatorFor(focusedGame.id),
                 showCover = state.paneCover,
-                media = paneMedia,
+                extras = paneExtras,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(
                         top = sideTop,
                         end = tokens.paneInsetEndDp.dp,
-                        bottom = tokens.paneBottomDp.dp
+                        bottom = if (paneExtras != null) tokens.paneBottomScrollingDp.dp else tokens.paneBottomDp.dp
                     )
                     .width(maxWidth * tokens.paneWidthRatio - tokens.paneGapDp.dp - tokens.paneInsetEndDp.dp)
                     .fillMaxHeight()
