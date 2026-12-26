@@ -92,9 +92,17 @@ fun GamesView(
             )
         }
         LaunchedEffect(columns) { callbacks.onColumnsChange(columns) }
-        val header = state.header
-        val contentTop = if (header != null) tokens.contentTopDp.dp else 0.dp
-        val sideTop = if (header != null) tokens.paneTopDp.dp else tokens.contentPaddingDp.dp
+        val header = state.header?.let { it.copy(factsBesideTitle = it.factsBesideTitle && paneShown) }
+        val contentTop = when {
+            header == null -> 0.dp
+            header.factsBesideTitle -> tokens.contentTopCompactDp.dp
+            else -> tokens.contentTopDp.dp
+        }
+        val sideTop = when {
+            header == null -> tokens.contentPaddingDp.dp
+            header.factsBesideTitle -> tokens.paneTopCompactDp.dp
+            else -> tokens.paneTopDp.dp
+        }
 
         Column(
             modifier = Modifier
@@ -207,14 +215,6 @@ private fun GamesViewHeader(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val tokens = ComponentDefaults.GamesView
-    val context = LocalContext.current
-    val iconUri = remember(header.platformSlug) {
-        header.platformSlug?.takeIf { it.isNotBlank() }?.let { PlatformIconAssets.resolveAssetUri(context, it) }
-    }
-    val switcherShape = RoundedCornerShape(Dimens.radiusControl)
     Row(modifier = modifier, verticalAlignment = Alignment.Top) {
         if (onBack != null) {
             IconActionButton(
@@ -224,59 +224,23 @@ private fun GamesViewHeader(
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
         }
-        Column(modifier = Modifier.weight(1f)) {
+        val switcherFocused = focus.region == GamesViewRegion.SWITCHER
+        if (header.factsBesideTitle) {
             Row(
-                modifier = Modifier
-                    .widthIn(max = titleMaxWidth)
-                    .argosyFocusIndicators(
-                        focused = focus.region == GamesViewRegion.SWITCHER,
-                        indicators = FocusIndicators.ListRow,
-                        shape = switcherShape
-                    )
-                    .clip(switcherShape)
-                    .clickableNoFocus(enabled = header.hasSwitcher, onClick = onSwitcherClick)
-                    .padding(horizontal = Dimens.spacingXs),
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
             ) {
-                if (iconUri != null) {
-                    AsyncImage(
-                        model = iconUri,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(tokens.headerIconDp.dp)
-                    )
-                }
-                Text(
-                    text = header.title,
-                    style = type.screenTitle,
-                    color = theme.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (header.hasSwitcher) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = theme.textSecondary,
-                        modifier = Modifier.size(Dimens.iconSm)
-                    )
-                }
+                GamesViewHeaderTitle(header, switcherFocused, onSwitcherClick, Modifier.weight(1f, fill = false))
+                GamesViewHeaderFacts(header)
             }
-            Row(
-                modifier = Modifier.widthIn(max = titleMaxWidth).padding(start = Dimens.spacingXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                Text(
-                    text = header.facts,
-                    style = type.fact,
-                    color = theme.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        } else {
+            Column(modifier = Modifier.weight(1f)) {
+                GamesViewHeaderTitle(header, switcherFocused, onSwitcherClick, Modifier.widthIn(max = titleMaxWidth))
+                GamesViewHeaderFacts(
+                    header,
+                    Modifier.widthIn(max = titleMaxWidth).padding(start = Dimens.spacingXs)
                 )
-                header.chips.forEach { chip -> GamesViewChip(text = chip) }
             }
         }
         header.action?.let { action ->
@@ -290,6 +254,73 @@ private fun GamesViewHeader(
         if (header.hasViewButton) {
             GamesViewViewButton(focused = focus.region == GamesViewRegion.VIEW_BUTTON, onClick = onViewClick)
         }
+    }
+}
+
+@Composable
+private fun GamesViewHeaderTitle(
+    header: GamesViewHeaderUi,
+    focused: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val theme = LocalArgosyTheme.current
+    val context = LocalContext.current
+    val iconUri = remember(header.platformSlug) {
+        header.platformSlug?.takeIf { it.isNotBlank() }?.let { PlatformIconAssets.resolveAssetUri(context, it) }
+    }
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    Row(
+        modifier = modifier
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clip(shape)
+            .clickableNoFocus(enabled = header.hasSwitcher, onClick = onClick)
+            .padding(horizontal = Dimens.spacingXs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        if (iconUri != null) {
+            AsyncImage(
+                model = iconUri,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(ComponentDefaults.GamesView.headerIconDp.dp)
+            )
+        }
+        Text(
+            text = header.title,
+            style = LocalArgosyType.current.screenTitle,
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        if (header.hasSwitcher) {
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = theme.textSecondary,
+                modifier = Modifier.size(Dimens.iconSm)
+            )
+        }
+    }
+}
+
+@Composable
+private fun GamesViewHeaderFacts(header: GamesViewHeaderUi, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        Text(
+            text = header.facts,
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        header.chips.forEach { chip -> GamesViewChip(text = chip) }
     }
 }
 

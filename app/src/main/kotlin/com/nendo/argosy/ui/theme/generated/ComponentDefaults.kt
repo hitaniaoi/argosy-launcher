@@ -1538,6 +1538,7 @@ object ComponentDefaults {
         const val headerInsetTopDp = 20
         const val headerIconDp = 31
         const val contentTopDp = 97
+        const val contentTopCompactDp = 62
         const val contentPaddingDp = 13
         const val contentBottomDp = 38
         const val edgeInsetDp = 27
@@ -1570,7 +1571,8 @@ object ComponentDefaults {
         const val paneGapDp = 19
         const val paneInsetEndDp = 40
         const val paneTopDp = 110
-        const val paneBottomDp = 26
+        const val paneTopCompactDp = 75
+        const val paneBottomDp = 44
         const val paneFactRowPaddingDp = 6
         const val paneBlockGapDp = 15
         const val paneDescriptionMaxLines = 4

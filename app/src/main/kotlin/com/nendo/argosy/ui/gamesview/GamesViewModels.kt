@@ -80,7 +80,8 @@ data class GamesViewHeaderAction(val label: String, val icon: ImageVector)
 /**
  * The header of a set. [facts] is the line under the set name and [chips] the filters in effect.
  * [platformSlug] is null for a set with no platform icon. [hasViewButton] is false on a host whose
- * choices open from elsewhere, as Home's do from the Options menu.
+ * choices open from elsewhere, as Home's do from the Options menu. [factsBesideTitle] puts [facts]
+ * on the title's line and moves the games up, while the pane is shown.
  */
 data class GamesViewHeaderUi(
     val title: String,
@@ -89,7 +90,8 @@ data class GamesViewHeaderUi(
     val chips: List<String> = emptyList(),
     val hasSwitcher: Boolean = false,
     val hasViewButton: Boolean = true,
-    val action: GamesViewHeaderAction? = null
+    val action: GamesViewHeaderAction? = null,
+    val factsBesideTitle: Boolean = false
 )
 
 /**

@@ -38,9 +38,11 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.SaveListState
@@ -150,7 +152,7 @@ private fun PaneBody(
         val facts = paneFacts(game, details)
         if (facts.isNotEmpty()) {
             Spacer(modifier = Modifier.height(tokens.paneBlockGapDp.dp))
-            facts.forEach { fact -> PaneFactRow(fact) }
+            PaneFactRows(facts)
         }
     }
 }
@@ -335,6 +337,28 @@ private fun SaveListState.paneLabelRes(): Int = when (this) {
     SaveListState.SERVER_AHEAD -> R.string.gamesview_pane_save_server_ahead
     SaveListState.NEEDS_ATTENTION -> R.string.gamesview_pane_save_needs_attention
 }
+
+/**
+ * The leading [facts] that fit the height left in the pane, each drawn whole.
+ */
+@Composable
+private fun PaneFactRows(facts: List<PaneFact>) {
+    Layout(content = { facts.forEach { fact -> PaneFactRow(fact) } }) { measurables, constraints ->
+        val rowConstraints = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+        val rows = measurables.map { it.measure(rowConstraints) }
+        val shown = rows.take(paneRowsThatFit(rows.map { it.height }, constraints.maxHeight))
+        layout(constraints.maxWidth, shown.sumOf { it.height }) {
+            var top = 0
+            shown.forEach { row ->
+                row.placeRelative(0, top)
+                top += row.height
+            }
+        }
+    }
+}
+
+internal fun paneRowsThatFit(heights: List<Int>, room: Int): Int =
+    heights.runningReduce(Int::plus).count { it <= room }
 
 @Composable
 private fun PaneFactRow(fact: PaneFact) {

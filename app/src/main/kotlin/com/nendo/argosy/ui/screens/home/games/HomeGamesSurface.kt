@@ -104,7 +104,8 @@ internal fun HomeGamesSurface(
                     facts = headerFacts(set),
                     platformSlug = uiState.currentPlatform?.slug,
                     hasSwitcher = uiState.availableRows.size > 1,
-                    hasViewButton = false
+                    hasViewButton = false,
+                    factsBesideTitle = true
                 ),
                 items = items,
                 jumpLabels = jumpLabels,
