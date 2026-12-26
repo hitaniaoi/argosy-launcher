@@ -420,7 +420,7 @@ class HomeViewModel @Inject constructor(
                         pinnedGamesLoading = lib.pinnedGamesLoading,
                         repairedCoverPaths = lib.repairedCoverPaths
                     ).clampedToCompletePlatformRow(lib.platformItemsComplete)
-                        .keepingFocusOn(it.focusedGame?.id)
+                        .keepingFocusOn(it.reloadAnchorId)
                 }
             }
         }
@@ -616,7 +616,7 @@ class HomeViewModel @Inject constructor(
                 },
                 pinnedGamesLoading = lib.pinnedGamesLoading,
                 repairedCoverPaths = lib.repairedCoverPaths
-            ).keepingFocusOn(it.focusedGame?.id)
+            ).keepingFocusOn(it.reloadAnchorId)
         }
     }
 

@@ -69,7 +69,8 @@ internal fun GamesViewPane(
     isList: Boolean,
     downloadIndicator: GameDownloadIndicator,
     modifier: Modifier = Modifier,
-    showCover: Boolean = false
+    showCover: Boolean = false,
+    media: (@Composable (Long) -> Unit)? = null
 ) {
     val swapMs = motionDuration(ComponentDefaults.GamesView.paneSwapMs)
     AnimatedContent(
@@ -89,7 +90,8 @@ internal fun GamesViewPane(
             details = details?.takeIf { it.gameId == shown.id },
             isList = isList,
             downloadIndicator = if (shown.id == game.id) downloadIndicator else GameDownloadIndicator.NONE,
-            showCover = showCover
+            showCover = showCover,
+            media = media
         )
     }
 }
@@ -100,12 +102,14 @@ private fun PaneBody(
     details: GamesViewDetails?,
     isList: Boolean,
     downloadIndicator: GameDownloadIndicator,
-    showCover: Boolean
+    showCover: Boolean,
+    media: (@Composable (Long) -> Unit)?
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val tokens = ComponentDefaults.GamesView
     Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
+        media?.invoke(game.id)
         Row(horizontalArrangement = Arrangement.spacedBy(tokens.paneCoverGapDp.dp)) {
             Column(modifier = Modifier.weight(1f)) {
                 if (!isList) {

@@ -44,6 +44,7 @@ import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.ui.screens.home.playsHomeVideo
+import com.nendo.argosy.ui.screens.home.playsVideoInPane
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -217,7 +218,7 @@ internal val homeScreenSettings = SettingsSectionList(
                     optionLabelRes = { it.labelRes },
                     current = { it.display.videoWallpaperStyle },
                     change = { vm, style -> vm.displayDelegate.setVideoWallpaperStyle(vm.viewModelScope, style) },
-                    visibleWhen = { it.display.videoWallpaperEnabled && playsHomeScreenVideo(it.display) }
+                    visibleWhen = { it.display.videoWallpaperEnabled && stylesHomeScreenVideo(it.display) }
                 ),
                 SettingsRow.Choice(
                     key = "videoDim",
@@ -227,7 +228,7 @@ internal val homeScreenSettings = SettingsSectionList(
                     current = { it.display.videoWallpaperDim },
                     change = { vm, dim -> vm.displayDelegate.setVideoWallpaperDim(vm.viewModelScope, dim) },
                     visibleWhen = {
-                        it.display.videoWallpaperEnabled && playsHomeScreenVideo(it.display) &&
+                        it.display.videoWallpaperEnabled && stylesHomeScreenVideo(it.display) &&
                             it.display.videoWallpaperStyle == VideoWallpaperStyle.BEHIND_MENU
                     }
                 )
@@ -389,6 +390,9 @@ private fun showsRail(kind: HomeLayoutKind, field: HomeLayoutSettingField): Bool
 }
 
 private fun playsHomeScreenVideo(display: DisplayState): Boolean = playsHomeVideo(display.homeLayout.selected)
+
+private fun stylesHomeScreenVideo(display: DisplayState): Boolean = playsHomeScreenVideo(display) &&
+    !playsVideoInPane(display.homeLayout.selected, display.homeLayout.autoGrid)
 
 private fun playsVideo(display: DisplayState): Boolean =
     playsHomeScreenVideo(display) ||

@@ -21,6 +21,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.romm.RomMVideoSource
@@ -58,6 +59,7 @@ private fun gameVideoEntryPoint(context: Context): GameVideoEntryPoint =
 
 /**
  * Plays [clip] on a loop, filling [modifier]'s bounds. [onReady] fires once playback is visible.
+ * [showsWholeFrame] keeps a server clip uncropped, with bars where its shape differs.
  */
 @Composable
 fun GameVideoPlayer(
@@ -65,7 +67,8 @@ fun GameVideoPlayer(
     muted: Boolean,
     onReady: () -> Unit,
     onError: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showsWholeFrame: Boolean = false
 ) {
     when (clip) {
         is GameVideoClip.Server -> ServerVideo(
@@ -73,7 +76,8 @@ fun GameVideoPlayer(
             muted = muted,
             onReady = onReady,
             onError = onError,
-            modifier = modifier
+            modifier = modifier,
+            showsWholeFrame = showsWholeFrame
         )
         is GameVideoClip.YouTube -> YouTubeVideoPlayer(
             videoId = clip.videoId,
@@ -92,7 +96,8 @@ private fun ServerVideo(
     muted: Boolean,
     onReady: () -> Unit,
     onError: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    showsWholeFrame: Boolean
 ) {
     val context = LocalContext.current
     val currentOnReady by rememberUpdatedState(onReady)
@@ -124,6 +129,7 @@ private fun ServerVideo(
                 LayoutInflater.from(viewContext)
                     .inflate(R.layout.game_video_player_view, FrameLayout(viewContext), false) as PlayerView
                 ).apply {
+                if (showsWholeFrame) resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                 this.player = player
                 playerView = this
             }

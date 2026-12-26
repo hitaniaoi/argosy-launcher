@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.home
 
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
+import com.nendo.argosy.domain.model.GamesLayoutConfig
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.components.GameVideoClip
 import kotlinx.coroutines.delay
@@ -33,7 +34,16 @@ internal fun homeVideoPreviewBlocked(
     style: VideoWallpaperStyle
 ): Boolean = overlayOpen || (menuOpen && style == VideoWallpaperStyle.FULL_SCREEN)
 
+/**
+ * Whether the preview plays inside the grid's info pane, leaving the rest of Home as it is.
+ */
+internal val HomeUiState.videoInPane: Boolean
+    get() = playsVideoInPane(layoutKind, gamesConfig)
+
+internal fun playsVideoInPane(kind: HomeLayoutKind, grid: GamesLayoutConfig): Boolean =
+    kind == HomeLayoutKind.AUTO_GRID && grid.showPane
+
 internal fun playsHomeVideo(kind: HomeLayoutKind): Boolean = when (kind) {
-    HomeLayoutKind.CAROUSEL, HomeLayoutKind.COLUMNS -> true
-    HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID -> false
+    HomeLayoutKind.CAROUSEL, HomeLayoutKind.COLUMNS, HomeLayoutKind.AUTO_GRID -> true
+    HomeLayoutKind.CUSTOM_GRID -> false
 }

@@ -35,13 +35,22 @@ import com.nendo.argosy.ui.screens.home.HomeViewModel
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
+/**
+ * What the screen around the grid settles for it: the room it leaves free, whether the art behind
+ * it is dimmed, and whether its video is silent.
+ */
+internal data class HomeGamesFrame(
+    val dimsArt: Boolean,
+    val bottomInset: Dp,
+    val statusWidth: Dp,
+    val videoMuted: Boolean
+)
+
 @Composable
 internal fun HomeGamesSurface(
     uiState: HomeUiState,
     viewModel: HomeViewModel,
-    dimsArt: Boolean,
-    bottomInset: Dp,
-    statusWidth: Dp,
+    frame: HomeGamesFrame,
     downloadIndicatorFor: (Long) -> GameDownloadIndicator,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier
@@ -79,7 +88,7 @@ internal fun HomeGamesSurface(
     }
     val row = uiState.currentRow
     Box(modifier = modifier.fillMaxSize()) {
-        if (dimsArt) {
+        if (frame.dimsArt) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -99,7 +108,7 @@ internal fun HomeGamesSurface(
                 ),
                 items = items,
                 jumpLabels = jumpLabels,
-                currentJumpLabel = focusedGame?.let(::homeGamesJumpLabel).orEmpty(),
+                currentJumpLabel = focusedGame?.let { homeGamesJumpLabel(it, set.byTitle) }.orEmpty(),
                 focusedGameIndex = uiState.focusedGameIndex,
                 focus = uiState.gamesFocus,
                 settings = settings,
@@ -113,8 +122,13 @@ internal fun HomeGamesSurface(
                 rowHints = gameButtonHints(GameButtonView.HOME, focusedGame?.isFavorite == true)
             ),
             callbacks = callbacks,
-            modifier = Modifier.padding(bottom = bottomInset),
-            topEndReserved = statusWidth,
+            modifier = Modifier.padding(bottom = frame.bottomInset),
+            topEndReserved = frame.statusWidth,
+            paneMedia = if (uiState.videoWallpaperEnabled) {
+                { gameId -> HomePaneVideo(gameId, uiState, viewModel, frame.videoMuted) }
+            } else {
+                null
+            },
             empty = { HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() }) }
         )
     }
@@ -143,6 +157,7 @@ private fun headerFacts(set: HomeGamesSet): String {
     } else {
         groupedPluralResource(R.plurals.home_games_header_count, shown, shown)
     }
-    return listOf(count, stringResource(SortOption.LOCAL_AND_RECENT.labelRes))
+    val order = if (set.byTitle) SortOption.TITLE else SortOption.LOCAL_AND_RECENT
+    return listOf(count, stringResource(order.labelRes))
         .joinToString(stringResource(R.string.gamesview_fact_separator))
 }

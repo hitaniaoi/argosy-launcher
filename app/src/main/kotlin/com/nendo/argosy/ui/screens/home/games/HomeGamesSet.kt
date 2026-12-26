@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.home.games
 
 import com.nendo.argosy.data.model.localAndRecentJumpLabel
 import com.nendo.argosy.data.model.localAndRecentOrder
+import com.nendo.argosy.data.model.titleJumpLabel
 import com.nendo.argosy.domain.model.GamesLayoutConfig
 import com.nendo.argosy.domain.model.GamesLayoutCount
 import com.nendo.argosy.domain.model.GamesLayoutDensity
@@ -15,18 +16,20 @@ import com.nendo.argosy.ui.gamesview.GamesViewGame
 import com.nendo.argosy.ui.gamesview.GamesViewLayout
 import com.nendo.argosy.ui.gamesview.GamesViewScroll
 import com.nendo.argosy.ui.gamesview.GamesViewSettings
+import com.nendo.argosy.ui.gamesview.gamesViewAdjacentJumpLabel
 import com.nendo.argosy.ui.gamesview.gamesViewCounted
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.screens.home.HomeGameUiSortProps
 import com.nendo.argosy.ui.screens.home.HomeRowItem
 
 /**
- * The games one Home door shows on the Games layout: the door's games in Local and Recent order,
- * cut to the count. [total] is how many the door held before the cut.
+ * The games one Home door shows on the Games layout: the door's games in Local and Recent order, or
+ * from A to Z when [byTitle], cut to the count. [total] is how many the door held before the cut.
  */
 data class HomeGamesSet(
     val items: List<HomeRowItem.Game> = emptyList(),
-    val total: Int = 0
+    val total: Int = 0,
+    val byTitle: Boolean = false
 )
 
 private val HOME_GAMES_ORDER: Comparator<HomeRowItem.Game> =
@@ -36,24 +39,44 @@ private val HOME_GAMES_ORDER: Comparator<HomeRowItem.Game> =
  * Builds the set from a door's [rowItems]. Titles and the View All tile are left out, and games
  * that tie keep the order the door gave them.
  */
-fun homeGamesSet(rowItems: List<HomeRowItem>, count: GamesLayoutCount): HomeGamesSet {
+fun homeGamesSet(
+    rowItems: List<HomeRowItem>,
+    count: GamesLayoutCount,
+    byTitle: Boolean = false
+): HomeGamesSet {
     val games = rowItems.filterIsInstance<HomeRowItem.Game>()
+    val ordered = if (byTitle) HomeTitleOrder.sorted(games) else games.sortedWith(HOME_GAMES_ORDER)
     return HomeGamesSet(
-        items = gamesViewCounted(games.sortedWith(HOME_GAMES_ORDER), count.toGamesViewCount()),
-        total = games.size
+        items = gamesViewCounted(ordered, count.toGamesViewCount()),
+        total = games.size,
+        byTitle = byTitle
     )
 }
 
-fun homeGamesJumpLabel(game: HomeGameUi): String = localAndRecentJumpLabel(game, HomeGameUiSortProps)
+fun homeGamesJumpLabel(game: HomeGameUi, byTitle: Boolean = false): String =
+    if (byTitle) titleJumpLabel(game.sortTitle) else localAndRecentJumpLabel(game, HomeGameUiSortProps)
 
 fun homeGamesJumpLabels(set: HomeGamesSet): List<String> =
-    set.items.map { homeGamesJumpLabel(it.game) }.distinct()
+    set.items.map { homeGamesJumpLabel(it.game, set.byTitle) }.distinct()
 
 /**
  * The index of the first game of the group [label] names, or -1.
  */
 fun homeGamesJumpIndex(set: HomeGamesSet, label: String): Int =
-    set.items.indexOfFirst { homeGamesJumpLabel(it.game) == label }
+    set.items.indexOfFirst { homeGamesJumpLabel(it.game, set.byTitle) == label }
+
+/**
+ * The label [delta] groups from [current]. An A to Z set wraps at both ends, as the Library does.
+ */
+fun homeGamesAdjacentLabel(set: HomeGamesSet, current: String, delta: Int): String? {
+    val labels = homeGamesJumpLabels(set)
+    val index = labels.indexOf(current)
+    return if (set.byTitle && index >= 0) {
+        labels[(index + delta).mod(labels.size)]
+    } else {
+        gamesViewAdjacentJumpLabel(labels, current, delta)
+    }
+}
 
 fun GamesLayoutCount.toGamesViewCount(): GamesViewCount = when (this) {
     GamesLayoutCount.FIVE -> GamesViewCount.FIVE

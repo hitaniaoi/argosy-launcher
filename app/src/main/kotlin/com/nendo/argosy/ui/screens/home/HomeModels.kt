@@ -417,7 +417,7 @@ data class HomeUiState(
     val videoBehindMenu: Boolean
         get() = videoWallpaperStyle == com.nendo.argosy.data.preferences.VideoWallpaperStyle.BEHIND_MENU
 
-    val isVideoFullScreen: Boolean get() = isVideoPreviewActive && !videoBehindMenu
+    val isVideoFullScreen: Boolean get() = isVideoPreviewActive && !videoBehindMenu && !videoInPane
 
     val isVideoPreviewLoading: Boolean
         get() = videoPreviewPhase == com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.LOADING
@@ -514,8 +514,19 @@ data class HomeUiState(
      * The door under the cursor as the Games layout shows it. Built once per state.
      */
     val gamesSet: com.nendo.argosy.ui.screens.home.games.HomeGamesSet by lazy {
-        com.nendo.argosy.ui.screens.home.games.homeGamesSet(rowItems, gamesConfig.count)
+        com.nendo.argosy.ui.screens.home.games.homeGamesSet(rowItems, gamesConfig.count, byTitle = ordersByTitle)
     }
+
+    private val ordersByTitle: Boolean
+        get() = gamesConfig.count == com.nendo.argosy.domain.model.GamesLayoutCount.ALL &&
+            (currentRow is HomeRow.Platform || currentRow == HomeRow.Steam || currentRow == HomeRow.Android)
+
+    /**
+     * The game to keep under the cursor while a row's games reload, or null to keep the position.
+     * An A to Z grid resting on its first game stays at the top as the rest of the row arrives.
+     */
+    val reloadAnchorId: Long?
+        get() = focusedGame?.id?.takeUnless { isGamesLayout && ordersByTitle && focusedGameIndex == 0 }
 
     /**
      * The titles among the favourites, which is nothing at all without a media account. Marking a

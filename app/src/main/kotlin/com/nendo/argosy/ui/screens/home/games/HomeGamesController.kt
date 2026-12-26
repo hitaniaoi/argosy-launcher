@@ -14,7 +14,6 @@ import com.nendo.argosy.ui.gamesview.GamesViewNavHost
 import com.nendo.argosy.ui.gamesview.GamesViewNavigator
 import com.nendo.argosy.ui.gamesview.GamesViewSettings
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsController
-import com.nendo.argosy.ui.gamesview.gamesViewAdjacentJumpLabel
 import com.nendo.argosy.ui.gamesview.gamesViewLaneMove
 import com.nendo.argosy.ui.gamesview.gamesViewMasonryMove
 import com.nendo.argosy.ui.screens.home.HomeUiState
@@ -76,8 +75,7 @@ class HomeGamesController(
     }
 
     fun jumpGroup(delta: Int): Boolean {
-        val labels = homeGamesJumpLabels(uiState.value.gamesSet)
-        val target = gamesViewAdjacentJumpLabel(labels, focusedJumpLabel(), delta) ?: return false
+        val target = homeGamesAdjacentLabel(uiState.value.gamesSet, focusedJumpLabel(), delta) ?: return false
         navigator.focusGames()
         jumpTo(target)
         return true
@@ -102,8 +100,10 @@ class HomeGamesController(
         onFocusMoved(index)
     }
 
-    private fun focusedJumpLabel(): String =
-        uiState.value.focusedGame?.let(::homeGamesJumpLabel).orEmpty()
+    private fun focusedJumpLabel(): String {
+        val state = uiState.value
+        return state.focusedGame?.let { homeGamesJumpLabel(it, state.gamesSet.byTitle) }.orEmpty()
+    }
 
     private fun moveFocus(direction: GamesViewDirection): Boolean {
         val state = uiState.value

@@ -232,16 +232,20 @@ object GameListItemProps : SortableProps<GameListItem> {
     override fun addedAtEpochMilli(item: GameListItem) = item.addedAt.toEpochMilli()
 }
 
+const val TITLE_SYMBOL_LABEL = "#"
+
+fun titleJumpLabel(sortTitle: String): String {
+    val first = sortTitle.uppercase().firstOrNull()
+    return if (first != null && first.isLetter()) first.toString() else TITLE_SYMBOL_LABEL
+}
+
 private fun <T> bucketByTitle(items: List<T>, sortTitle: (T) -> String): List<Section<T>> {
     val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
     val sorted = items
         .map { it to collator.getCollationKey(sortTitle(it)) }
         .sortedBy { (_, key) -> key }
         .map { (item, _) -> item }
-    val grouped = sorted.groupBy { item ->
-        val first = sortTitle(item).uppercase().firstOrNull()
-        if (first != null && first.isLetter()) first.toString() else "#"
-    }
+    val grouped = sorted.groupBy { titleJumpLabel(sortTitle(it)) }
     val letterKeys = grouped.keys.filter { it != "#" }.sortedWith(collator.reversed())
     val orderedKeys = if (grouped.containsKey("#")) letterKeys + listOf("#") else letterKeys
     return orderedKeys.mapNotNull { key ->

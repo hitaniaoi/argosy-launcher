@@ -101,6 +101,7 @@ import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.ChangelogModal
 import com.nendo.argosy.ui.components.CollectionItem
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
+import com.nendo.argosy.ui.screens.home.games.HomeGamesFrame
 import com.nendo.argosy.ui.screens.home.games.HomeGamesSurface
 import com.nendo.argosy.ui.components.HomeCustomGridPage
 import com.nendo.argosy.ui.components.pickerUi
@@ -410,11 +411,14 @@ fun HomeScreen(
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
     val launchTakeover = homeLaunchTakeover(enabled = isColumns || isCarousel)
+    val gridSettingsFocus by viewModel.gamesLayout.settingsPanel.focusIndex.collectAsState()
+    val gridHoldsPreview = isAutoGrid &&
+        (gridSettingsFocus != null || uiState.appBarFocused || !uiState.gamesFocus.onGames)
     val previewBlocked = homeVideoPreviewBlocked(
         overlayOpen = videoPreviewBlocked || launchTakeover != null || focusPickerOpen ||
             uiState.discPickerState != null || uiState.memcardPickerState != null ||
             uiState.syncOverlayState != null || uiState.changelogEntry != null || uiState.inputTourOpen ||
-            siblingChoiceOpen || uiState.customGrid.isEditMode,
+            siblingChoiceOpen || uiState.customGrid.isEditMode || gridHoldsPreview,
         menuOpen = videoPreviewMenuOpen || uiState.showGameMenu || uiState.appBarMenu != null ||
             uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog || dockReorder != null,
         style = uiState.videoWallpaperStyle
@@ -478,7 +482,7 @@ fun HomeScreen(
     }
 
     val backgroundAlpha by animateFloatAsState(
-        targetValue = if (uiState.isVideoPreviewActive) 0f else 1f,
+        targetValue = if (uiState.isVideoPreviewActive && !uiState.videoInPane) 0f else 1f,
         animationSpec = motionSpec(tween(Motion.durationMedium)),
         label = "backgroundAlpha"
     )
@@ -724,7 +728,7 @@ fun HomeScreen(
                 )
             }
 
-            if (!isColumns && !previewBlocked && (uiState.isVideoPreviewLoading || uiState.isVideoPreviewActive)) {
+            if (!isColumns && !uiState.videoInPane && !previewBlocked && (uiState.isVideoPreviewLoading || uiState.isVideoPreviewActive)) {
                 val videoAlpha by animateFloatAsState(
                     targetValue = if (uiState.isVideoPreviewActive) 1f else 0f,
                     animationSpec = tween(Motion.durationMedium),
@@ -1001,11 +1005,17 @@ fun HomeScreen(
                         isAutoGrid -> HomeGamesSurface(
                             uiState = uiState,
                             viewModel = viewModel,
-                            dimsArt = showArtLayer,
-                            bottomInset = footerHeight,
-                            statusWidth = headerBlockWidth,
+                            frame = HomeGamesFrame(
+                                dimsArt = showArtLayer && (uiState.videoInPane || !uiState.isVideoPreviewActive),
+                                bottomInset = footerHeight,
+                                statusWidth = headerBlockWidth,
+                                videoMuted = videoMuted
+                            ),
                             downloadIndicatorFor = { downloadIndicators.value[it] ?: GameDownloadIndicator.NONE },
-                            onConfirm = { inputHandler.onConfirm() }
+                            onConfirm = { inputHandler.onConfirm() },
+                            modifier = Modifier.graphicsLayer {
+                                alpha = if (uiState.videoBehindMenu) 1f else backgroundAlpha
+                            }
                         )
                     }
                 }

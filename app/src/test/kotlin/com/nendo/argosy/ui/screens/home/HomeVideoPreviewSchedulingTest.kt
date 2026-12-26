@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.home
 
+import com.nendo.argosy.domain.model.GamesLayoutConfig
 import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -122,16 +123,40 @@ class HomeVideoPreviewSchedulingTest {
     }
 
     @Test
-    fun `the grid layouts still never schedule a preview`() = runTest {
-        listOf(HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID).forEach { kind ->
-            val preview = PreviewSession(state = carouselState(game(youtubeVideoId = "video-a")).copy(layoutKind = kind))
-            launch { preview.schedule() }
-            runCurrent()
-            advanceTimeBy(2000)
-            runCurrent()
+    fun `the custom grid still never schedules a preview`() = runTest {
+        val preview = PreviewSession(
+            state = carouselState(game(youtubeVideoId = "video-a")).copy(layoutKind = HomeLayoutKind.CUSTOM_GRID)
+        )
+        launch { preview.schedule() }
+        runCurrent()
+        advanceTimeBy(2000)
+        runCurrent()
 
-            assertTrue(preview.loads.isEmpty())
-        }
+        assertTrue(preview.loads.isEmpty())
+    }
+
+    @Test
+    fun `the auto grid schedules the focused game after the delay`() = runTest {
+        val preview = PreviewSession(
+            state = carouselState(game(youtubeVideoId = "video-a")).copy(layoutKind = HomeLayoutKind.AUTO_GRID)
+        )
+        launch { preview.schedule() }
+        runCurrent()
+        advanceTimeBy(1000)
+        runCurrent()
+
+        assertEquals(listOf("video-a"), preview.loads)
+    }
+
+    @Test
+    fun `a clip in the grid's info pane leaves the header and footer up`() {
+        val playing = carouselState(game(youtubeVideoId = "video-a")).copy(
+            layoutKind = HomeLayoutKind.AUTO_GRID,
+            videoPreviewPhase = VideoPreviewPhase.PLAYING
+        )
+
+        assertTrue(playing.copy(gamesConfig = GamesLayoutConfig(showPane = false)).videoChromeHidden)
+        assertFalse(playing.copy(gamesConfig = GamesLayoutConfig(showPane = true)).videoChromeHidden)
     }
 
     @Test

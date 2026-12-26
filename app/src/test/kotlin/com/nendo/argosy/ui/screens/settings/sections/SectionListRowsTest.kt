@@ -79,6 +79,7 @@ class SectionListRowsTest {
     fun `games home rows follow the grid and list modes`() {
         val content = listOf("contentHeader", "installedOnly", "recentNewGames") + railRows
         val top = listOf("layoutHeader", "layoutPreview", "layoutSelector")
+        val video = listOf("videoHeader", "videoWallpaper")
         val grid = display(HomeLayoutKind.AUTO_GRID)
         val list = grid.copy(
             homeLayout = grid.homeLayout.copy(autoGrid = GamesLayoutConfig(mode = GamesLayoutMode.LIST))
@@ -88,12 +89,12 @@ class SectionListRowsTest {
             top + listOf(
                 "layoutField_GAMES_MODE", "layoutField_GAMES_DENSITY", "layoutField_SCROLL_AXIS",
                 "layoutField_GAMES_COUNT", "layoutField_SHOW_TITLES", "layoutField_GAMES_PANE"
-            ) + content + artRows,
+            ) + content + artRows + video,
             homeKeys(grid)
         )
         assertEquals(
             top + listOf("layoutField_GAMES_MODE", "layoutField_GAMES_COUNT", "layoutField_GAMES_PANE") +
-                content + artRows,
+                content + artRows + video,
             homeKeys(list)
         )
     }
@@ -161,7 +162,7 @@ class SectionListRowsTest {
     @Test
     fun `video rows follow the switch, the style and a second screen`() {
         val on = display(HomeLayoutKind.CAROUSEL).copy(videoWallpaperEnabled = true)
-        val grid = display(HomeLayoutKind.AUTO_GRID).copy(videoWallpaperEnabled = true)
+        val grid = display(HomeLayoutKind.CUSTOM_GRID).copy(videoWallpaperEnabled = true)
         fun video(display: DisplayState) = homeKeys(display).dropWhile { it != "videoHeader" }
 
         assertEquals(

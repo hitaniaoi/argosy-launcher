@@ -62,6 +62,7 @@ fun GamesView(
     modifier: Modifier = Modifier,
     topEndReserved: Dp = 0.dp,
     contentHeader: @Composable () -> Unit = {},
+    paneMedia: (@Composable (Long) -> Unit)? = null,
     empty: @Composable () -> Unit = {}
 ) {
     val tokens = ComponentDefaults.GamesView
@@ -138,6 +139,7 @@ fun GamesView(
                 isList = state.settings.isList,
                 downloadIndicator = callbacks.downloadIndicatorFor(focusedGame.id),
                 showCover = state.paneCover,
+                media = paneMedia,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(
