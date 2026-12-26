@@ -109,6 +109,13 @@ android {
             buildConfigField("String", "SOCIAL_API_URL", "\"$socialApiUrl\"")
             buildConfigField("Boolean", "SOCIAL_IS_TEST_SERVER", project.hasProperty("socialApiUrl").toString())
         }
+        create("personal") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".personal"
+            signingConfig = signingConfigs.getByName("release")
+            buildConfigField("Boolean", "SELF_UPDATE", "false")
+        }
     }
 
     compileOptions {
