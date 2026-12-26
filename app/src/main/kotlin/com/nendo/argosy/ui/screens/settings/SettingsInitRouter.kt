@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings
 
 import android.content.Context
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.data.cache.GradientPreset
 import com.nendo.argosy.data.emulator.BUILTIN_SAVES_TOKEN
@@ -922,6 +923,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
         ))
 
         vm.ambientAudioDelegate.updateState(AmbientAudioState(
+            offered = ForkFeatures.MUSIC,
             enabled = prefs.controls.ambientAudioEnabled,
             volume = prefs.controls.ambientAudioVolume,
             gameVolume = prefs.controls.ambientAudioGameVolume,

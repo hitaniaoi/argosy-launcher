@@ -442,13 +442,15 @@ class ControlsSettingsDelegate @Inject constructor(
     }
 
     fun focusDrawerPage(index: Int) {
-        if (index !in NavRing.PAGES.indices) return
+        if (index !in NavRing.EDITABLE_PAGES.indices) return
         _state.update { it.copy(drawerPagesFocusIndex = index) }
     }
 
     fun moveDrawerPagesFocus(delta: Int) {
         _state.update { state ->
-            state.copy(drawerPagesFocusIndex = (state.drawerPagesFocusIndex + delta).mod(NavRing.PAGES.size))
+            state.copy(
+                drawerPagesFocusIndex = (state.drawerPagesFocusIndex + delta).mod(NavRing.EDITABLE_PAGES.size)
+            )
         }
     }
 
@@ -457,7 +459,7 @@ class ControlsSettingsDelegate @Inject constructor(
      * null when the page can never be hidden and nothing changed.
      */
     fun confirmDrawerPage(scope: CoroutineScope): Boolean? {
-        val page = NavRing.PAGES.getOrNull(_state.value.drawerPagesFocusIndex) ?: return null
+        val page = NavRing.EDITABLE_PAGES.getOrNull(_state.value.drawerPagesFocusIndex) ?: return null
         return toggleDrawerPage(scope, NavRing.token(page.route))
     }
 

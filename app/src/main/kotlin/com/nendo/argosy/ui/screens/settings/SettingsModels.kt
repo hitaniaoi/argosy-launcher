@@ -774,6 +774,7 @@ data class SoundState(
 }
 
 data class AmbientAudioState(
+    val offered: Boolean = true,
     val enabled: Boolean = false,
     val volume: Int = 50,
     val gameVolume: Int = ControlsPreferences.DEFAULT_AMBIENT_AUDIO_GAME_VOLUME,

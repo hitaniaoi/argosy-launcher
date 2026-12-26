@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.SoundConfig
@@ -131,7 +132,7 @@ class ControlsPreferencesRepository @Inject constructor(
             soundVolume = prefs[Keys.SOUND_VOLUME] ?: 40,
             soundConfigs = parseSoundConfigs(prefs[Keys.SOUND_CONFIGS]),
             controllerProfiles = controllerProfilesOf(prefs),
-            ambientAudioEnabled = prefs[Keys.AMBIENT_AUDIO_ENABLED] ?: false,
+            ambientAudioEnabled = ForkFeatures.MUSIC && prefs[Keys.AMBIENT_AUDIO_ENABLED] ?: false,
             ambientAudioVolume = prefs[Keys.AMBIENT_AUDIO_VOLUME] ?: 50,
             ambientAudioUri = prefs[Keys.AMBIENT_AUDIO_URI],
             ambientAudioShuffle = prefs[Keys.AMBIENT_AUDIO_SHUFFLE] ?: false,

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.R
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.core.input.VirtualPadStatus
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.ResolvedOverlayLayout
@@ -413,7 +414,10 @@ sealed class QuickSettingsItem(
         visibleWhen = { it.controllers != null }
     )
 
-    data object MusicPlayer : QuickSettingsItem("musicPlayer", QuickSettingsPage.MUSIC)
+    data object MusicPlayer : QuickSettingsItem(
+        "musicPlayer", QuickSettingsPage.MUSIC,
+        visibleWhen = { ForkFeatures.MUSIC }
+    )
 
     data object ActivityDownloads : QuickSettingsItem(
         "activityDownloads", QuickSettingsPage.ACTIVITY, QuickSettingsGroup.ACTIVITY_NOW,

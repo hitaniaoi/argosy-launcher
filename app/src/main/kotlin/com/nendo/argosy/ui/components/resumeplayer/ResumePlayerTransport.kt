@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components.resumeplayer
 
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.data.music.analysis.TrackAnalysis
 import com.nendo.argosy.data.music.analysis.TrackAnalysisStore
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
@@ -11,6 +12,7 @@ import com.nendo.argosy.ui.audio.PlaybackPosition
 import com.nendo.argosy.ui.components.nowplaying.currentTrackAnalysis
 import com.nendo.argosy.ui.components.nowplaying.isAudible
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -34,7 +36,8 @@ class AmbientResumePlayerTransport @Inject constructor(
     nowPlayingPreferences: NowPlayingPreferencesRepository,
     analysisStore: TrackAnalysisStore
 ) : ResumePlayerTransport {
-    override val playback: StateFlow<AmbientPlaybackState> = ambientAudioManager.playback
+    override val playback: StateFlow<AmbientPlaybackState> =
+        if (ForkFeatures.MUSIC) ambientAudioManager.playback else MutableStateFlow(AmbientPlaybackState())
 
     override val analysis: Flow<TrackAnalysis?> = ambientAudioManager.playback.currentTrackAnalysis(analysisStore)
 

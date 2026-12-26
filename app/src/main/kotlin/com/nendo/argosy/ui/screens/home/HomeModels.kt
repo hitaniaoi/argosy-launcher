@@ -355,7 +355,9 @@ data class HomeUiState(
     val columnsConfig: com.nendo.argosy.domain.model.ColumnsConfig =
         com.nendo.argosy.domain.model.ColumnsConfig(),
     val customGrid: com.nendo.argosy.ui.components.CustomGridState =
-        com.nendo.argosy.ui.components.CustomGridState(),
+        com.nendo.argosy.ui.components.CustomGridState(
+            musicOffered = com.nendo.argosy.core.ForkFeatures.MUSIC
+        ),
     val tileGames: Map<Long, HomeGameUi> = emptyMap(),
     val tileCollections: Map<Long, com.nendo.argosy.ui.components.TileCollectionUi> = emptyMap(),
     val tileApps: Map<String, String> = emptyMap(),

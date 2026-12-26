@@ -84,13 +84,15 @@ import com.nendo.argosy.util.formatBytes
 internal data class StorageLayoutState(
     val steamVisible: Boolean,
     val mediaVisible: Boolean,
-    val remoteInstallsLocked: Boolean
+    val remoteInstallsLocked: Boolean,
+    val musicVisible: Boolean = true
 ) {
     companion object {
         fun from(state: SettingsUiState) = StorageLayoutState(
             steamVisible = storageSteamVisible(state),
             mediaVisible = storageMediaVisible(state),
-            remoteInstallsLocked = storageRemoteInstallsLocked(state)
+            remoteInstallsLocked = storageRemoteInstallsLocked(state),
+            musicVisible = state.ambientAudio.offered
         )
     }
 }
@@ -133,7 +135,8 @@ internal sealed class StorageItem(
     data object VolumeHero : StorageItem("volumeHero", "overview")
     data object RecomputeRow : Row("recomputeRow", "overview", R.string.settings_storage_recompute_title)
     data object GamesTile : Row("gamesTile", "overview", R.string.settings_storage_games_tile_title)
-    data object MusicTile : Row("musicTile", "overview", R.string.settings_storage_music_tile_title)
+    data object MusicTile :
+        Row("musicTile", "overview", R.string.settings_storage_music_tile_title, { it.musicVisible })
     data object MediaTile :
         Row("mediaTile", "overview", R.string.settings_storage_media_tile_title, { it.mediaVisible })
     data object CachesTile : Row("cachesTile", "overview", R.string.settings_storage_caches_tile_title)
@@ -142,7 +145,8 @@ internal sealed class StorageItem(
 
     data object GlobalRomPath : Row("globalRomPath", "locations", R.string.settings_storage_rom_path_title)
     data object ImageCache : Row("imageCache", "locations", R.string.settings_storage_image_cache_title)
-    data object MusicLocation : Row("musicLocation", "locations", R.string.settings_storage_music_location_title)
+    data object MusicLocation :
+        Row("musicLocation", "locations", R.string.settings_storage_music_location_title, { it.musicVisible })
     data object BiosFolder : Row("biosFolder", "locations", R.string.settings_storage_bios_folder_title)
     data object BuiltinSavePath :
         Row("builtinSavePath", "locations", R.string.settings_storage_builtin_save_path_title)
@@ -390,8 +394,9 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val steamVisible = storageSteamVisible(uiState)
     val mediaVisible = storageMediaVisible(uiState)
     val remoteInstallsLocked = storageRemoteInstallsLocked(uiState)
-    val layoutState = remember(steamVisible, mediaVisible, remoteInstallsLocked) {
-        StorageLayoutState(steamVisible, mediaVisible, remoteInstallsLocked)
+    val musicVisible = uiState.ambientAudio.offered
+    val layoutState = remember(steamVisible, mediaVisible, remoteInstallsLocked, musicVisible) {
+        StorageLayoutState(steamVisible, mediaVisible, remoteInstallsLocked, musicVisible)
     }
     val visibleItems = remember(layoutState) { storageLayout.visibleItems(layoutState) }
     val sections = remember(layoutState, context) { storageLayout.buildSections(layoutState, context) }

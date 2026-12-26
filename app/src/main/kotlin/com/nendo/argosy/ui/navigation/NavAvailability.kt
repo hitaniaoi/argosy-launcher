@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.navigation
 
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.data.music.library.MusicLibrary
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
@@ -60,7 +61,7 @@ class NavAvailabilitySource @Inject constructor(
     val state: StateFlow<NavAvailability> = combine(
         socialRepository.connectionState.map { it is SocialConnectionState.Connected },
         jellyfinPreferencesRepository.preferences.map { it.isSignedIn },
-        musicLibrary.configuredSources().map { it.isNotEmpty() },
+        musicLibrary.configuredSources().map { ForkFeatures.MUSIC && it.isNotEmpty() },
         romMRepository.serverState,
         controlsPreferencesRepository.preferences.map { NavRing.resolveHiddenPages(it.drawerHiddenPages) }
     ) { social, media, music, server, hidden ->

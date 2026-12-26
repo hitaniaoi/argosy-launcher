@@ -72,8 +72,8 @@ internal fun menuAndNavBarRows(): List<SettingsRow> = listOf(
         trailingText = {
             stringResource(
                 R.string.settings_navigation_drawer_pages_count,
-                NavRing.PAGES.size - it.controls.drawerHiddenPages.size,
-                NavRing.PAGES.size
+                NavRing.EDITABLE_PAGES.count { page -> NavRing.token(page.route) !in it.controls.drawerHiddenPages },
+                NavRing.EDITABLE_PAGES.size
             )
         },
         confirmResult = InputResult.handled(SoundType.OPEN_MODAL),

@@ -43,7 +43,8 @@ internal val audioMusicToggleRow = SettingsRow.Toggle(
     isOn = { it.ambientAudio.enabled },
     change = { vm, on -> vm.ambientAudioDelegate.setEnabled(vm.viewModelScope, on) },
     confirmResult = { on -> InputResult.toggled(on, if (on) SoundType.TOGGLE else SoundType.SILENT) },
-    keywordsRes = R.string.settings_search_keywords_music
+    keywordsRes = R.string.settings_search_keywords_music,
+    visibleWhen = { it.ambientAudio.offered }
 )
 
 internal val audioMusicLocationRow = SettingsRow.Custom(

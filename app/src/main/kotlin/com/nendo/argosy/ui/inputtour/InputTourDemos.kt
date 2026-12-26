@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.QuickSettingsGroup
 import com.nendo.argosy.ui.components.QuickSettingsPage
@@ -622,7 +623,7 @@ internal fun QuickPanelPreview(serial: Int, library: TourLibrary) {
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                QuickSettingsPage.entries.forEach { page ->
+                QuickSettingsPage.entries.filter { ForkFeatures.MUSIC || it != QuickSettingsPage.MUSIC }.forEach { page ->
                     val current = page == QuickSettingsPage.QUICK
                     Icon(
                         imageVector = if (current) page.icon else page.outlineIcon,

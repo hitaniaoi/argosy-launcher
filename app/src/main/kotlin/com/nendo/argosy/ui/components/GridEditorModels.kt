@@ -524,7 +524,9 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
             disabledRes = R.string.home_editor_value_dim_no_backdrop.takeUnless { look.dimsBackdrop }
         )
     )
-    add(EditorCard.Picker(EditorCardId.MUSIC, R.string.home_editor_card_music, musicValue(look)))
+    if (state.musicOffered) {
+        add(EditorCard.Picker(EditorCardId.MUSIC, R.string.home_editor_card_music, musicValue(look)))
+    }
     if (state.focusedCollection?.focusGameId != null) {
         add(EditorCard.Picker(EditorCardId.FOCUS_GAME, R.string.home_editor_card_focus_game))
     }

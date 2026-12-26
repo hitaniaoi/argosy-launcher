@@ -357,6 +357,7 @@ data class CustomGridState(
     val pickerTileId: Long? = null,
     val filterPicker: FilterPickerState? = null,
     val mediaAvailable: Boolean = false,
+    val musicOffered: Boolean = true,
     val supportsLocalVideo: Boolean = false,
     /**
      * Whether this surface can run the RetroAchievements tile's setup. It needs a picker source for

@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.gamedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.download.ZipExtractor
 import com.nendo.argosy.data.emulator.BuiltinCoreResolver
@@ -918,7 +919,7 @@ class GameDetailViewModel @Inject constructor(
 
     private fun refreshGameMusic(gameId: Long) {
         viewModelScope.launch {
-            val hasMusic = gameMusic.hasMusic(gameId)
+            val hasMusic = ForkFeatures.MUSIC && gameMusic.hasMusic(gameId)
             if (currentGameId == gameId) _uiState.update { it.copy(hasGameMusic = hasMusic) }
         }
     }

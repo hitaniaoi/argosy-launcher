@@ -82,7 +82,11 @@ enum class SettingsRailEntry(
 
 internal fun settingsRailEntries(state: SettingsUiState): List<SettingsRailEntry> =
     SettingsRailEntry.entries.filter {
-        it != SettingsRailEntry.PERFORMANCE_PROFILES || state.performanceProfiles.available
+        when (it) {
+            SettingsRailEntry.PERFORMANCE_PROFILES -> state.performanceProfiles.available
+            SettingsRailEntry.NAVIDROME -> state.ambientAudio.offered
+            else -> true
+        }
     }
 
 internal fun settingsRailEntryFor(section: SettingsSection): SettingsRailEntry? =

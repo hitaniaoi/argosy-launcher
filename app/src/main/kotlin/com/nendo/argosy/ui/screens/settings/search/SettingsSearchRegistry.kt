@@ -172,7 +172,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         layout = navidromeSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
-        reachable = { !navidromeFormOpen(it) },
+        reachable = { it.ambientAudio.offered && !navidromeFormOpen(it) },
         open = { it.navigateToSection(SettingsSection.NAVIDROME) }
     )
     SettingsSection.NETWORK_BLUETOOTH -> SettingsSearchSource.NotSearchable(SettingsSection.NETWORK_BLUETOOTH)

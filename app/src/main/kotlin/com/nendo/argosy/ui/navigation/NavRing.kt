@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.navigation
 
 import com.nendo.argosy.R
+import com.nendo.argosy.core.ForkFeatures
 import com.nendo.argosy.ui.DrawerItem
 
 /**
@@ -26,6 +27,11 @@ object NavRing {
         DrawerItem(Screen.Running.route, R.string.running_drawer_title),
         DrawerItem(Screen.Settings.route, R.string.ui_drawer_nav_settings)
     )
+
+    /**
+     * The pages the drawer page editor lists.
+     */
+    val EDITABLE_PAGES: List<DrawerItem> = PAGES.filter { ForkFeatures.MUSIC || it.route != Screen.Music.route }
 
     val DEFAULT_TOKENS: List<String> = listOf(
         Screen.Home.route,

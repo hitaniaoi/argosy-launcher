@@ -41,7 +41,7 @@ fun DrawerPagesPopup(
                 .scrollEdgeFade(listState, length = Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
-            itemsIndexed(NavRing.PAGES, key = { _, page -> NavRing.token(page.route) }) { index, page ->
+            itemsIndexed(NavRing.EDITABLE_PAGES, key = { _, page -> NavRing.token(page.route) }) { index, page ->
                 val pageToken = NavRing.token(page.route)
                 val hideable = NavRing.isHideable(pageToken)
                 RegionPickerItem(
