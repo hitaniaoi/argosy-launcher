@@ -148,13 +148,13 @@ fun QuickMenuGameRow(
     }
 }
 
-private fun seriesStyledTitle(title: String, seriesColor: Color): AnnotatedString {
+private fun seriesStyledTitle(title: String, entryColor: Color): AnnotatedString {
     val parsed = parseGameTitle(title)
-    val entryStart = if (parsed.seriesName == null) 0 else title.lastIndexOf(parsed.gameName).coerceAtLeast(0)
+    val seriesEnd = parsed.seriesName?.let { title.indexOf(parsed.gameName, it.length) } ?: title.length
     return buildAnnotatedString {
         append(title)
-        if (entryStart > 0) {
-            addStyle(SpanStyle(color = seriesColor, fontWeight = FontWeight.Normal), 0, entryStart)
+        if (seriesEnd < title.length) {
+            addStyle(SpanStyle(color = entryColor, fontWeight = FontWeight.Normal), seriesEnd, title.length)
         }
     }
 }

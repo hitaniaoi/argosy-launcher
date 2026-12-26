@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,51 +21,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-
-data class ParsedTitle(
-    val seriesName: String?,
-    val gameName: String
-)
-
-/**
- * Families that name their entries without a colon.
- *
- * A colon is the usual mark of "series, then entry", and it carries most titles on its own. These
- * do not use one: "Pokémon Alpha Sapphire" is a Pokémon game the same way "Kingdom Hearts: Birth
- * by Sleep" is a Kingdom Hearts one, and without an entry here it draws as a single run of bold
- * text with the part that distinguishes it pushed off the end of the line.
- *
- * Only add a family whose name is followed by a distinct entry name. A family whose entries read
- * as one phrase is better left whole, since splitting it strands a fragment on the second line.
- */
-private val FAMILY_PREFIXES = listOf(
-    "Pokémon",
-    "Pokemon"
-)
-
-fun parseGameTitle(title: String): ParsedTitle {
-    val colonIndex = title.indexOf(':')
-    if (colonIndex > 0 && colonIndex < title.length - 1) {
-        return ParsedTitle(
-            seriesName = title.substring(0, colonIndex).trim(),
-            gameName = title.substring(colonIndex + 1).trim()
-        )
-    }
-
-    val family = FAMILY_PREFIXES.firstOrNull { prefix ->
-        title.length > prefix.length + 1 &&
-            title.startsWith(prefix, ignoreCase = true) &&
-            title[prefix.length] == ' '
-    }
-    if (family != null) {
-        return ParsedTitle(
-            seriesName = title.substring(0, family.length).trim(),
-            gameName = title.substring(family.length).trim()
-        )
-    }
-
-    return ParsedTitle(seriesName = null, gameName = title)
-}
 
 private val KEEP_TOGETHER_PHRASES = listOf(
     "Dragon Quest",
@@ -126,7 +84,7 @@ fun GameTitle(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
-    seriesScale: Float = 0.75f,
+    entryScale: Float = 0.75f,
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis,
     textAlign: TextAlign? = null,
@@ -135,13 +93,13 @@ fun GameTitle(
     titleIdColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
     adaptiveSize: Boolean = false,
     reducedScale: Float = 0.85f,
-    wrapSeriesEntry: Boolean = false,
+    wrapSeries: Boolean = false,
     wrapMaxLines: Int? = null
 ) {
     val parsed = remember(title) { parseGameTitle(title) }
 
-    val seriesStyle = titleStyle.copy(
-        fontSize = titleStyle.fontSize * seriesScale,
+    val entryStyle = titleStyle.copy(
+        fontSize = titleStyle.fontSize * entryScale,
         fontWeight = FontWeight.Normal
     )
 
@@ -156,7 +114,7 @@ fun GameTitle(
             gameName = parsed.gameName,
             modifier = modifier,
             titleStyle = titleStyle,
-            seriesStyle = seriesStyle,
+            entryStyle = entryStyle,
             titleColor = titleColor,
             maxLines = maxLines,
             overflow = overflow,
@@ -167,7 +125,7 @@ fun GameTitle(
             titleIdColor = titleIdColor,
             adaptiveSize = adaptiveSize,
             reducedScale = reducedScale,
-            wrapEntry = wrapSeriesEntry
+            wrapSeries = wrapSeries
         )
     } else {
         if (adaptiveSize) {
@@ -424,7 +382,7 @@ private fun AdaptiveSeriesTitle(
     gameName: String,
     modifier: Modifier,
     titleStyle: TextStyle,
-    seriesStyle: TextStyle,
+    entryStyle: TextStyle,
     titleColor: Color,
     maxLines: Int,
     overflow: TextOverflow,
@@ -435,14 +393,14 @@ private fun AdaptiveSeriesTitle(
     titleIdColor: Color,
     adaptiveSize: Boolean,
     reducedScale: Float,
-    wrapEntry: Boolean
+    wrapSeries: Boolean
 ) {
     val textMeasurer = rememberTextMeasurer()
     val reducedTitleStyle = remember(titleStyle, reducedScale) {
         titleStyle.copy(fontSize = titleStyle.fontSize * reducedScale)
     }
-    val reducedSeriesStyle = remember(seriesStyle, reducedScale) {
-        seriesStyle.copy(fontSize = seriesStyle.fontSize * reducedScale)
+    val reducedEntryStyle = remember(entryStyle, reducedScale) {
+        entryStyle.copy(fontSize = entryStyle.fontSize * reducedScale)
     }
 
     if (!adaptiveSize) {
@@ -451,7 +409,7 @@ private fun AdaptiveSeriesTitle(
             gameName = gameName,
             modifier = modifier,
             titleStyle = titleStyle,
-            seriesStyle = seriesStyle,
+            entryStyle = entryStyle,
             titleColor = titleColor,
             maxLines = maxLines,
             overflow = overflow,
@@ -465,27 +423,27 @@ private fun AdaptiveSeriesTitle(
         BoxWithConstraints(modifier = modifier) {
             val maxWidthPx = constraints.maxWidth
 
-            val sizeMode = remember(gameName, titleStyle, reducedTitleStyle, maxWidthPx) {
-                titleSizeMode(textMeasurer, gameName, titleStyle, reducedTitleStyle, maxWidthPx)
+            val sizeMode = remember(seriesName, titleStyle, reducedTitleStyle, maxWidthPx) {
+                titleSizeMode(textMeasurer, seriesName, titleStyle, reducedTitleStyle, maxWidthPx)
             }
             val needsReduction = sizeMode != TitleSizeMode.NORMAL
 
             val effectiveTitleStyle = if (needsReduction) reducedTitleStyle else titleStyle
-            val effectiveSeriesStyle = if (needsReduction) reducedSeriesStyle else seriesStyle
+            val effectiveEntryStyle = if (needsReduction) reducedEntryStyle else entryStyle
 
-            if (wrapEntry && sizeMode == TitleSizeMode.WRAPPED && titleId == null) {
-                val wrappedLines = remember(gameName) { buildEndWeightedLines(gameName) }
+            if (wrapSeries && sizeMode == TitleSizeMode.WRAPPED && titleId == null) {
+                val wrappedLines = remember(seriesName) { buildEndWeightedLines(seriesName) }
                 Column(horizontalAlignment = horizontalAlignment) {
+                    WrappedTitleLines(
+                        wrappedLines, effectiveTitleStyle, titleColor, overflow, textAlign, horizontalAlignment
+                    )
                     Text(
-                        text = seriesName,
-                        style = effectiveSeriesStyle,
+                        text = gameName,
+                        style = effectiveEntryStyle,
                         color = titleColor.copy(alpha = 0.8f),
                         maxLines = 1,
                         overflow = overflow,
                         textAlign = textAlign
-                    )
-                    WrappedTitleLines(
-                        wrappedLines, effectiveTitleStyle, titleColor, overflow, textAlign, horizontalAlignment
                     )
                 }
                 return@BoxWithConstraints
@@ -496,7 +454,7 @@ private fun AdaptiveSeriesTitle(
                 gameName = gameName,
                 modifier = Modifier,
                 titleStyle = effectiveTitleStyle,
-                seriesStyle = effectiveSeriesStyle,
+                entryStyle = effectiveEntryStyle,
                 titleColor = titleColor,
                 maxLines = maxLines,
                 overflow = overflow,
@@ -516,7 +474,7 @@ private fun SeriesTitleContent(
     gameName: String,
     modifier: Modifier,
     titleStyle: TextStyle,
-    seriesStyle: TextStyle,
+    entryStyle: TextStyle,
     titleColor: Color,
     maxLines: Int,
     overflow: TextOverflow,
@@ -526,6 +484,26 @@ private fun SeriesTitleContent(
     titleIdStyle: TextStyle,
     titleIdColor: Color
 ) {
+    var seriesLines by remember(seriesName, titleStyle) { mutableIntStateOf(1) }
+    val lines: @Composable () -> Unit = {
+        Text(
+            text = seriesName,
+            style = titleStyle,
+            color = titleColor,
+            maxLines = maxLines,
+            overflow = overflow,
+            textAlign = textAlign,
+            onTextLayout = { seriesLines = it.lineCount }
+        )
+        Text(
+            text = gameName,
+            style = entryStyle,
+            color = titleColor.copy(alpha = 0.8f),
+            maxLines = titleEntryLines(maxLines, seriesLines),
+            overflow = overflow,
+            textAlign = textAlign
+        )
+    }
     if (titleId != null) {
         Row(
             modifier = modifier.fillMaxWidth(),
@@ -536,22 +514,7 @@ private fun SeriesTitleContent(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = horizontalAlignment
             ) {
-                Text(
-                    text = seriesName,
-                    style = seriesStyle,
-                    color = titleColor.copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = overflow,
-                    textAlign = textAlign
-                )
-                Text(
-                    text = gameName,
-                    style = titleStyle,
-                    color = titleColor,
-                    maxLines = maxLines,
-                    overflow = overflow,
-                    textAlign = textAlign
-                )
+                lines()
             }
             Text(
                 text = titleId,
@@ -564,22 +527,10 @@ private fun SeriesTitleContent(
             modifier = modifier,
             horizontalAlignment = horizontalAlignment
         ) {
-            Text(
-                text = seriesName,
-                style = seriesStyle,
-                color = titleColor.copy(alpha = 0.8f),
-                maxLines = 1,
-                overflow = overflow,
-                textAlign = textAlign
-            )
-            Text(
-                text = gameName,
-                style = titleStyle,
-                color = titleColor,
-                maxLines = maxLines,
-                overflow = overflow,
-                textAlign = textAlign
-            )
+            lines()
         }
     }
 }
+
+internal fun titleEntryLines(maxLines: Int, seriesLines: Int): Int =
+    (maxLines + 1 - seriesLines).coerceAtLeast(1)

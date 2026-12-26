@@ -364,23 +364,23 @@ private fun FilePickerFileRow(
             val parsedTitle = remember(parts.title, isGameVariant) {
                 if (isGameVariant) parseGameTitle(parts.title) else ParsedTitle(null, parts.title)
             }
-            parsedTitle.seriesName?.let { series ->
-                Text(
-                    text = series,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = parsedTitle.gameName,
+                    text = parsedTitle.seriesName ?: parsedTitle.gameName,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
+                )
+            }
+            if (parsedTitle.seriesName != null) {
+                Text(
+                    text = parsedTitle.gameName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             if (parts.formatAndTags.isNotEmpty()) {

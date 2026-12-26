@@ -262,7 +262,7 @@ private fun BandTitleBlock(content: ColumnsBandContent, modifier: Modifier) {
             title = content.title,
             titleStyle = type.screenTitle,
             titleColor = theme.textPrimary,
-            seriesScale = Tokens.titleSeriesScale,
+            entryScale = Tokens.titleSeriesScale,
             maxLines = TITLE_MAX_LINES,
             adaptiveSize = true,
             modifier = Modifier.dropRank(DROP_SECOND)
@@ -271,7 +271,7 @@ private fun BandTitleBlock(content: ColumnsBandContent, modifier: Modifier) {
             title = content.title,
             titleStyle = type.screenTitle,
             titleColor = theme.textPrimary,
-            seriesScale = Tokens.titleSeriesScale,
+            entryScale = Tokens.titleSeriesScale,
             maxLines = 1,
             modifier = Modifier.squeezeRank(DROP_SECOND)
         )

@@ -127,10 +127,10 @@ private fun AnimatedVisibilityScope.InfoBody(info: CarouselInfo, travel: Carouse
             modifier = arriving(STAGGER_TITLE).fillMaxWidth(),
             titleStyle = type.hero,
             titleColor = theme.textPrimary,
-            seriesScale = Tokens.titleSeriesScale,
+            entryScale = Tokens.titleSeriesScale,
             overflow = TextOverflow.Clip,
             adaptiveSize = true,
-            wrapSeriesEntry = true
+            wrapSeries = true
         )
         val hasStats = !info.ratings.isEmpty || info.play != null
         if (!hasStats && info.summary == null) return@Column

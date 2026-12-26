@@ -231,7 +231,7 @@ private fun TakeoverInfo(
                 title = game.title,
                 titleStyle = type.hero,
                 titleColor = theme.textPrimary,
-                seriesScale = Tokens.titleSeriesScale,
+                entryScale = Tokens.titleSeriesScale,
                 adaptiveSize = true
             )
         }
