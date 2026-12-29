@@ -41,6 +41,7 @@ import com.nendo.argosy.ui.components.DiscPickerModal
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.MemcardPickerModal
+import com.nendo.argosy.ui.components.SetSwitcherModal
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
@@ -235,9 +236,10 @@ fun LibraryScreen(
                 onClearAll = { viewModel.clearAllFilters() }
             )
 
-            LibrarySetSwitcher(
+            SetSwitcherModal(
                 visible = uiState.showSetSwitcher,
-                platformNames = uiState.platforms.map { it.displayName },
+                labels = listOf(stringResource(R.string.library_switcher_all_games)) +
+                    uiState.platforms.map { it.displayName },
                 currentIndex = uiState.currentPlatformIndex + 1,
                 focusIndex = uiState.setSwitcherFocusIndex,
                 onSelect = { viewModel.selectSet(it) },

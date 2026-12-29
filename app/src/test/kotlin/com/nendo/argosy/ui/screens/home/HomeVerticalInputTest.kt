@@ -275,7 +275,7 @@ class HomeVerticalInputTest {
     }
 
     @Test
-    fun `left and right on the games switcher cycle the doors and confirm steps to the next`() {
+    fun `left and right on the games switcher cycle the doors and confirm only opens the list`() {
         val onSwitcher = HomeUiState(
             layoutKind = HomeLayoutKind.AUTO_GRID,
             gamesFocus = GamesViewFocus(GamesViewRegion.SWITCHER)
@@ -288,8 +288,8 @@ class HomeVerticalInputTest {
         assertEquals(2, fixture.row)
         assertEquals(sectionChange, handler.onLeft())
         assertEquals(1, fixture.row)
-        assertEquals(sectionChange, handler.onConfirm())
-        assertEquals(2, fixture.row)
+        assertEquals(InputResult.handled(SoundType.OPEN_MODAL), handler.onConfirm())
+        assertEquals(1, fixture.row)
         verify(exactly = 0) { fixture.actions.moveGames(any()) }
         verify(exactly = 0) { fixture.actions.activateGame(any()) }
     }

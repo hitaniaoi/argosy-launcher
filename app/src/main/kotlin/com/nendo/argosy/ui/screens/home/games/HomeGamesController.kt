@@ -9,10 +9,12 @@ import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesController
 import com.nendo.argosy.ui.gamesview.GamesViewCellBounds
+import com.nendo.argosy.ui.gamesview.GamesViewConfirm
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.gamesview.GamesViewFocus
 import com.nendo.argosy.ui.gamesview.GamesViewNavHost
 import com.nendo.argosy.ui.gamesview.GamesViewNavigator
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.gamesview.GamesViewSettings
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsController
 import com.nendo.argosy.ui.gamesview.gamesViewLaneMove
@@ -64,6 +66,19 @@ class HomeGamesController(
     }
 
     val navigator = GamesViewNavigator(host)
+
+    val rowSwitcher = HomeRowSwitcherController()
+
+    fun confirm(): GamesViewConfirm = navigator.confirm().also {
+        if (it == GamesViewConfirm.SWITCHER) openRowSwitcher()
+    }
+
+    fun openRowSwitcher() {
+        val state = uiState.value
+        if (state.availableRows.size <= 1) return
+        uiState.update { it.copy(gamesFocus = it.gamesFocus.copy(region = GamesViewRegion.SWITCHER)) }
+        rowSwitcher.open(state.availableRows.indexOf(state.currentRow))
+    }
 
     private val _paneScrollSteps = MutableSharedFlow<Int>(extraBufferCapacity = 1)
     val paneScrollSteps: SharedFlow<Int> = _paneScrollSteps.asSharedFlow()

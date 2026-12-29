@@ -1192,7 +1192,7 @@ fun HomeScreen(
             wrapMode = { viewModel.menuWrapMode }
         )
 
-        com.nendo.argosy.ui.screens.home.games.HomeSettingsPanelHost(uiState, viewModel.gamesLayout)
+        com.nendo.argosy.ui.screens.home.games.HomeGamesPopupsHost(uiState, viewModel)
         com.nendo.argosy.ui.common.GameConfirmHost(viewModel.gameConfirm)
         com.nendo.argosy.ui.screens.running.RunningGameCloseHost(viewModel.runningGameMenu)
         com.nendo.argosy.ui.screens.stream.StreamLaunchHost(viewModel.streamLauncher)

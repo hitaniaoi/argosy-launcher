@@ -79,7 +79,7 @@ internal fun HomeGamesSurface(
                 viewModel.handleItemLongPress(index)
             },
             onJumpLabelClick = controller::jumpTo,
-            onSwitcherClick = { viewModel.nextRow() },
+            onSwitcherClick = controller::openRowSwitcher,
             onViewClick = {},
             onColumnsChange = controller::setLanes,
             onCoverLoadFailed = viewModel::repairCoverImage,
@@ -140,7 +140,9 @@ internal fun HomeGamesSurface(
 }
 
 @Composable
-internal fun HomeSettingsPanelHost(uiState: HomeUiState, controller: HomeGamesController) {
+internal fun HomeGamesPopupsHost(uiState: HomeUiState, viewModel: HomeViewModel) {
+    val controller = viewModel.gamesLayout
+    HomeRowSwitcher(controller.rowSwitcher, uiState, viewModel::selectRow)
     GamesViewSettingsPanel(
         controller = controller.settingsPanel,
         buttons = controller.buttonOverrides,

@@ -809,10 +809,7 @@ class HomeInputHandler(
     private fun onGamesChrome(state: HomeUiState): Boolean = isGrid(state) && !state.gamesFocus.onGames
 
     private fun confirmGamesChrome(): InputResult = when (actions.confirmGames()) {
-        GamesViewConfirm.SWITCHER -> {
-            actions.nextRow()
-            InputResult.handled(SoundType.SECTION_CHANGE)
-        }
+        GamesViewConfirm.SWITCHER -> InputResult.handled(SoundType.OPEN_MODAL)
         GamesViewConfirm.GAME,
         GamesViewConfirm.ACTION,
         GamesViewConfirm.VIEW,

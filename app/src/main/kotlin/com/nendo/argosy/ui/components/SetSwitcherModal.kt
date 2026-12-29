@@ -1,4 +1,4 @@
-package com.nendo.argosy.ui.screens.library
+package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -6,15 +6,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 @Composable
-internal fun LibrarySetSwitcher(
+fun SetSwitcherModal(
     visible: Boolean,
-    platformNames: List<String>,
+    labels: List<String>,
     currentIndex: Int,
     focusIndex: Int,
     onSelect: (Int) -> Unit,
@@ -33,22 +31,13 @@ internal fun LibrarySetSwitcher(
                 .weight(1f, fill = false)
                 .scrollEdgeFade(listState)
         ) {
-            item(key = "all-games") {
+            items(count = labels.size, key = { it }) { index ->
                 OptionItem(
-                    label = stringResource(R.string.library_switcher_all_games),
-                    isFocused = focusIndex == 0,
-                    isSelected = currentIndex == 0,
-                    onClick = { onSelect(0) }
-                )
-            }
-            items(count = platformNames.size, key = { "platform-$it" }) { index ->
-                val setIndex = index + 1
-                OptionItem(
-                    label = platformNames[index],
-                    isFocused = focusIndex == setIndex,
-                    isSelected = currentIndex == setIndex,
+                    label = labels[index],
+                    isFocused = focusIndex == index,
+                    isSelected = currentIndex == index,
                     labelMaxLines = 1,
-                    onClick = { onSelect(setIndex) }
+                    onClick = { onSelect(index) }
                 )
             }
         }
